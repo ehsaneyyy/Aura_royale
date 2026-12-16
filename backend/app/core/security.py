@@ -16,7 +16,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def create_access_token(subject: str) -> str:
     expiration_time = datetime.now(timezone.utc) + timedelta(
-        minutes=settings.access_token_expire_miniutes
+        minutes=settings.access_token_expire_minutes
     )
     payload = {"sub": subject, "exp": expiration_time}
     return jwt.encode(

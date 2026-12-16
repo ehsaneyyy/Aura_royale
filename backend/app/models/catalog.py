@@ -1,11 +1,13 @@
 import uuid
 from datetime import datetime, timezone
+
 from sqlalchemy import DateTime
 from sqlmodel import Field, Relationship, SQLModel
 
 
 class Brand(SQLModel, table=True):
     __tablename__ = "brand"
+
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     name: str = Field(unique=True, index=True, max_length=120)
     slug: str = Field(unique=True, index=True, max_length=140)
@@ -26,12 +28,20 @@ class Product(SQLModel, table=True):
     top_notes: str = Field(default="")
     heart_notes: str = Field(default="")
     base_notes: str = Field(default="")
-    is_active: bool = Field(default="True", index=True)
+    is_active: bool = Field(default=True, index=True)
     brand_id: uuid.UUID = Field(foreign_key="brand.id", index=True)
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_type=DateTime(timezone=True),
         nullable=False,
+    )
+
+    brand: "Brand" = Relationship(back_populates="products")
+    variants: list["ProductVariant"] = Relationship(
+        back_populates="product", cascade_delete=True
+    )
+    images: list["ProductImage"] = Relationship(
+        back_populates="product", cascade_delete=True
     )
 
 
@@ -55,4 +65,6 @@ class ProductImage(SQLModel, table=True):
     product_id: uuid.UUID = Field(foreign_key="product.id", index=True)
     url: str
     alt_text: str = Field(default="", max_length=255)
-    position: "Product" = Relationship(back_populates="images")
+    position: int = Field(default=0)
+
+    product: "Product" = Relationship(back_populates="images")
