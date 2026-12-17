@@ -1,6 +1,8 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 import jwt
 from pwdlib import PasswordHash
+
 from app.core.config import settings
 
 password_hasher = PasswordHash.recommended()
@@ -15,7 +17,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_access_token(subject: str) -> str:
-    expiration_time = datetime.now(timezone.utc) + timedelta(
+    expiration_time = datetime.now(UTC) + timedelta(
         minutes=settings.access_token_expire_minutes
     )
     payload = {"sub": subject, "exp": expiration_time}

@@ -1,8 +1,7 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import DateTime
-
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -23,7 +22,7 @@ class Order(SQLModel, table=True):
     razorpay_order_id: str | None = Field(default=None, unique=True, index=True)
     razorpay_payment_id: str | None = Field(default=None)
     created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.now(UTC),
         sa_type=DateTime(timezone=True),
         nullable=False,
     )

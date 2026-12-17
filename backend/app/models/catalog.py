@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import DateTime
 from sqlmodel import Field, Relationship, SQLModel
@@ -31,7 +31,7 @@ class Product(SQLModel, table=True):
     is_active: bool = Field(default=True, index=True)
     brand_id: uuid.UUID = Field(foreign_key="brand.id", index=True)
     created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.now(UTC),
         sa_type=DateTime(timezone=True),
         nullable=False,
     )

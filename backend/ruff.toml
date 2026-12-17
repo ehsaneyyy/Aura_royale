@@ -1,0 +1,4 @@
+extend-exclude = ["alembic/versions"]
+
+[lint.per-file-ignores]
+"alembic/env.py" = ["F401"]

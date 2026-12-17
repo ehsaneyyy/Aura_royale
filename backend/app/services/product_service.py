@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.catalog import Product
 from app.repositories.product_repository import ProductRepository
 from app.schemas.product import (
