@@ -21,10 +21,11 @@ class Product(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     name: str = Field(index=True, max_length=160)
     slug: str = Field(unique=True, index=True, max_length=180)
+    product_type: str = Field(default="car-perfume", index=True, max_length=40)
     description: str
     fragrance_family: str = Field(index=True, max_length=80)
     gender: str = Field(default="unisex", index=True, max_length=20)
-    concentration: str = Field(default="EDP", max_length=20)
+    concentration: str = Field(default="Car Fragrance", max_length=20)
     top_notes: str = Field(default="")
     heart_notes: str = Field(default="")
     base_notes: str = Field(default="")

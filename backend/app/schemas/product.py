@@ -31,6 +31,7 @@ class ProductListItem(BaseModel):
     id: uuid.UUID
     name: str
     slug: str
+    product_type: str
     brand: BrandRead
     fragrance_family: str
     gender: str
@@ -47,6 +48,7 @@ class ProductDetail(BaseModel):
     id: uuid.UUID
     name: str
     slug: str
+    product_type: str
     description: str
     brand: BrandRead
     fragrance_family: str

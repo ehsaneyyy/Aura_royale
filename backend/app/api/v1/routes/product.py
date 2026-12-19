@@ -14,6 +14,10 @@ async def list_products(
     session: SessionDependency,
     search: Annotated[str | None, Query(max_length=120)] = None,
     brand: Annotated[str | None, Query(description="Brand slug")] = None,
+    product_type: Annotated[
+        str | None,
+        Query(alias="type", description="car-perfume, attar-oil, or body-spray"),
+    ] = None,
     family: Annotated[str | None, Query(description="Fragrance family")] = None,
     gender: Annotated[str | None, Query(description="men, women, or unisex")] = None,
     min_price_paise: Annotated[int | None, Query(ge=0)] = None,
@@ -28,6 +32,7 @@ async def list_products(
     return await ProductService(session).list_products(
         search=search,
         brand_slug=brand,
+        product_type=product_type,
         fragrance_family=family,
         gender=gender,
         min_price_paise=min_price_paise,

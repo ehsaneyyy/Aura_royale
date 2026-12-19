@@ -16,6 +16,7 @@ class ProductRepository:
         self,
         search: str | None,
         brand_slug: str | None,
+        product_type: str | None,
         fragrance_family: str | None,
         gender: str | None,
         min_price_paise: int | None,
@@ -36,6 +37,10 @@ class ProductRepository:
             )
         if brand_slug:
             conditions.append(Brand.slug == brand_slug)
+        if product_type:
+            conditions.append(
+                func.lower(Product.product_type) == product_type.lower()
+            )
         if fragrance_family:
             conditions.append(
                 func.lower(Product.fragrance_family) == fragrance_family.lower()
@@ -61,6 +66,7 @@ class ProductRepository:
         *,
         search: str | None,
         brand_slug: str | None,
+        product_type: str | None,
         fragrance_family: str | None,
         gender: str | None,
         min_price_paise: int | None,
@@ -73,6 +79,7 @@ class ProductRepository:
         conditions = self._build_filter_conditions(
             search=search,
             brand_slug=brand_slug,
+            product_type=product_type,
             fragrance_family=fragrance_family,
             gender=gender,
             min_price_paise=min_price_paise,
