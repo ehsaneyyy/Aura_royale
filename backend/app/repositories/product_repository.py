@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -127,3 +129,18 @@ class ProductRepository:
         )
         result = await self.session.execute(statement)
         return result.scalar_one_or_none()
+
+    async def get_variants_by_ids(
+        self, variant_ids: list[uuid.UUID]
+    ) -> list[ProductVariant]:
+        if not variant_ids:
+            return []
+        statement = (
+            select(ProductVariant)
+            .where(ProductVariant.id.in_(variant_ids))
+            .options(
+                selectinload(ProductVariant.product).selectinload(Product.brand)
+            )
+        )
+        result = await self.session.execute(statement)
+        return list(result.scalars().all())

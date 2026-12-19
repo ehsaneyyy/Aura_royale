@@ -33,4 +33,17 @@ async def get_current_user(
     return user
 
 
+async def get_optional_current_user(
+    session: SessionDependency,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+) -> User | None:
+    if credentials is None:
+        return None
+    subject = decode_access_token(credentials.credentials)
+    if subject is None:
+        return None
+    return await AuthService(session).get_user_by_token_subject(subject)
+
+
 CurrentUserDependency = Annotated[User, Depends(get_current_user)]
+OptionalUserDependency = Annotated[User | None, Depends(get_optional_current_user)]
