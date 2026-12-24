@@ -24,7 +24,7 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label="Primary"
-          className="flex w-full items-center gap-5 overflow-x-auto pb-1 text-sm font-medium text-muted-foreground md:w-auto md:pb-0"
+          className="flex w-full items-center gap-3.5 overflow-x-auto text-[0.8125rem] font-medium text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:text-sm md:w-auto"
         >
           {navigationItems.map((item) => (
             <Link
