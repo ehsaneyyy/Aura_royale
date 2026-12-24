@@ -21,6 +21,9 @@ const cormorant = Cormorant_Garamond({
 export const metadata: Metadata = {
   title: "Aura Royale",
   description: "Luxury car perfumes, attar oils, and body sprays.",
+  other: {
+    "darkreader-lock": "true",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
