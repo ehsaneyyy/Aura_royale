@@ -8,7 +8,8 @@ type OrderDetailPageProps = {
 };
 
 export const metadata: Metadata = {
-  title: "Order Detail | Aura Royale",
+  title: "Order Detail",
+  robots: { index: false, follow: false },
 };
 
 async function OrderDetailContent({ params }: OrderDetailPageProps) {
