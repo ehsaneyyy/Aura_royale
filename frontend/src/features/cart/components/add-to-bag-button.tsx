@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useAuthGate } from "@/features/auth/components/auth-gate-provider";
 import { useProductQuery } from "@/features/catalog/api/use-product-query";
 import { addCartLine } from "@/features/cart/lib/cart-storage";
 
@@ -10,6 +11,7 @@ type AddToBagButtonProps = {
 
 export function AddToBagButton({ productSlug }: AddToBagButtonProps) {
   const query = useProductQuery(productSlug);
+  const { requireAuth } = useAuthGate();
   const variant = query.data?.variants.find((item) => item.stock > 0);
 
   return (
@@ -18,7 +20,7 @@ export function AddToBagButton({ productSlug }: AddToBagButtonProps) {
       disabled={variant === undefined}
       onClick={() => {
         if (variant !== undefined) {
-          addCartLine(variant.id, productSlug);
+          requireAuth(() => addCartLine(variant.id, productSlug));
         }
       }}
     >

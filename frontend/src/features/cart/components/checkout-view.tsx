@@ -18,6 +18,7 @@ import {
 import {
   useCurrentUser,
 } from "@/features/auth/api/use-auth";
+import { AuthRequiredPanel } from "@/features/auth/components/auth-required-panel";
 import type {
   OrderCreateResponse,
 } from "@/features/auth/types/order";
@@ -59,7 +60,7 @@ export function CheckoutView() {
   const router = useRouter();
   const lines = useCartLines();
   const details = useCartLineDetails(lines);
-  const { data: user } = useCurrentUser();
+  const { data: user, isPending: isAuthPending } = useCurrentUser();
 
   const [formEdits, setFormEdits] = useState<Partial<CheckoutFormState>>({});
   const form: CheckoutFormState = {
@@ -100,22 +101,42 @@ export function CheckoutView() {
     </div>
   ));
 
+  if (isAuthPending) {
+    return (
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-16">
+        <h1 className="font-serif text-4xl font-semibold text-foreground">
+          Checkout
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Checking your session...
+        </p>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthRequiredPanel
+        title="Checkout"
+        description="Create an account or sign in to continue to checkout."
+        redirectTo="/checkout"
+      />
+    );
+  }
+
   if (lines.length === 0) {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-16">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-16">
         <h1 className="font-serif text-4xl font-semibold text-foreground">
           Checkout
         </h1>
         <p className="text-sm text-muted-foreground">
           Your bag is empty.
         </p>
-        <Link
-          href="/products"
-          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-        >
-          Browse fragrances
-        </Link>
-      </div>
+        <Button asChild className="w-fit">
+          <Link href="/products">Browse fragrances</Link>
+        </Button>
+      </main>
     );
   }
 

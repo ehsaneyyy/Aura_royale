@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useCurrentUser } from "@/features/auth/api/use-auth";
+import { AuthRequiredPanel } from "@/features/auth/components/auth-required-panel";
 import { formatPricePaise, formatSizeMl } from "@/features/catalog/lib/catalog-format";
 import { removeCartLine, setCartLineQuantity } from "@/features/cart/lib/cart-storage";
 import { useCartLineDetails } from "@/features/cart/hooks/use-cart-line-details";
@@ -12,6 +15,30 @@ import { CartLineRow } from "@/features/cart/components/cart-line-row";
 export function CartView() {
   const lines = useCartLines();
   const details = useCartLineDetails(lines);
+  const { data: user, isPending: isAuthPending } = useCurrentUser();
+
+  if (isAuthPending) {
+    return (
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-16">
+        <h1 className="font-serif text-4xl font-semibold text-foreground">
+          Your bag
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Checking your session...
+        </p>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthRequiredPanel
+        title="Your bag"
+        description="Create an account or sign in to view and manage your bag."
+        redirectTo="/cart"
+      />
+    );
+  }
 
   if (lines.length === 0) {
     return (
@@ -109,12 +136,9 @@ export function CartView() {
           <p className="text-xs text-muted-foreground">
             Shipping is free on every order.
           </p>
-          <Link
-            href="/checkout"
-            className="block text-center font-medium text-primary underline-offset-4 hover:underline"
-          >
-            Proceed to checkout
-          </Link>
+          <Button asChild className="h-11 w-full">
+            <Link href="/checkout">Proceed to checkout</Link>
+          </Button>
         </aside>
       </div>
     </div>

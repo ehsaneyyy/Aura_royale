@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuthGate } from "@/features/auth/components/auth-gate-provider";
 import { useProductQuery } from "@/features/catalog/api/use-product-query";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import {
@@ -87,6 +88,7 @@ function ProductNotFound() {
 export function ProductDetailView({ slug }: ProductDetailViewProps) {
   const { data: product, isPending, isError, error, refetch } =
     useProductQuery(slug);
+  const { requireAuth } = useAuthGate();
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     null,
   );
@@ -270,8 +272,10 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
                 disabled={!selectedVariant || !selectedVariantInStock}
                 onClick={() => {
                   if (selectedVariant && selectedVariantInStock) {
-                    addCartLine(selectedVariant.id, product.slug);
-                    setAddedVariantId(selectedVariant.id);
+                    requireAuth(() => {
+                      addCartLine(selectedVariant.id, product.slug);
+                      setAddedVariantId(selectedVariant.id);
+                    });
                   }
                 }}
               >
