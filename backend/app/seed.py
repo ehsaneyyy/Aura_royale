@@ -27,7 +27,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Rose, Patchouli",
         "base_notes": "Oud, Amber, Vanilla",
         "image": {
-            "url": "https://placehold.co/800x1000/171310/d4af37?text=Velvet+Oud+Car+Perfume",
+            "url": "/images/products/velvet-oud-car-perfume.jpg",
             "alt_text": "Velvet Oud Car Perfume bottle",
         },
     },
@@ -43,7 +43,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Tobacco Leaf, Cinnamon",
         "base_notes": "Amber, Tonka Bean, Benzoin",
         "image": {
-            "url": "https://placehold.co/800x1000/14110f/d9a55b?text=Midnight+Amber+Car+Perfume",
+            "url": "/images/products/midnight-amber-car-perfume.jpg",
             "alt_text": "Midnight Amber Car Perfume bottle",
         },
     },
@@ -59,7 +59,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Neroli, Mint",
         "base_notes": "Vetiver, White Musk",
         "image": {
-            "url": "https://placehold.co/800x1000/1a2418/e8e0a8?text=Citrus+Aria+Car+Perfume",
+            "url": "/images/products/citrus-aria-car-perfume.jpg",
             "alt_text": "Citrus Aria Car Perfume bottle",
         },
     },
@@ -75,7 +75,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Lavender, Geranium",
         "base_notes": "Vetiver, Driftwood",
         "image": {
-            "url": "https://placehold.co/800x1000/101d26/bfe3f2?text=Aqua+Vetiver+Car+Perfume",
+            "url": "/images/products/aqua-vetiver-car-perfume.jpg",
             "alt_text": "Aqua Vetiver Car Perfume bottle",
         },
     },
@@ -91,7 +91,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Jasmine, Lily of the Valley",
         "base_notes": "White Musk, Sandalwood",
         "image": {
-            "url": "https://placehold.co/800x1000/232028/f1ede4?text=White+Musk+Bloom+Car+Perfume",
+            "url": "/images/products/white-musk-bloom-car-perfume.jpg",
             "alt_text": "White Musk Bloom Car Perfume bottle",
         },
     },
@@ -107,7 +107,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Patchouli, Cedarwood",
         "base_notes": "Oud, Amber, Vanilla",
         "image": {
-            "url": "https://placehold.co/800x1000/241a12/e0b060?text=Velvet+Oud+Attar+Oil",
+            "url": "/images/products/velvet-oud-attar-oil.jpg",
             "alt_text": "Velvet Oud Attar Oil bottle",
         },
     },
@@ -123,7 +123,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Jasmine, Lily of the Valley",
         "base_notes": "White Musk, Sandalwood",
         "image": {
-            "url": "https://placehold.co/800x1000/2b2a33/f0e6d2?text=White+Musk+Attar+Oil",
+            "url": "/images/products/white-musk-attar-oil.jpg",
             "alt_text": "White Musk Attar Oil bottle",
         },
     },
@@ -139,7 +139,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Lavender, Geranium",
         "base_notes": "Vetiver, Driftwood",
         "image": {
-            "url": "https://placehold.co/800x1000/0f2430/a9e3f5?text=Aqua+Vetiver+Body+Spray",
+            "url": "/images/products/aqua-vetiver-body-spray.jpg",
             "alt_text": "Aqua Vetiver Body Spray bottle",
         },
     },
@@ -155,7 +155,7 @@ SEED_PRODUCTS = [
         "heart_notes": "Damask Rose, Peony",
         "base_notes": "White Musk, Cedarwood",
         "image": {
-            "url": "https://placehold.co/800x1000/2a1420/f4c6d7?text=Rose+Elixir+Body+Spray",
+            "url": "/images/products/rose-elixir-body-spray.jpg",
             "alt_text": "Rose Elixir Body Spray bottle",
         },
     },
