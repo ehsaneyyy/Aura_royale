@@ -5,16 +5,98 @@ import {
   ProductDetailSkeleton,
   ProductDetailView,
 } from "@/features/catalog/components/product-detail-view";
+import { siteName, siteUrl } from "@/lib/site";
 
 type ProductDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export const metadata: Metadata = {
-  title: "Fragrance Details | Aura Royale",
-  description:
-    "Explore fragrance notes, available sizes, and pricing from Aura Royale.",
+type MetadataProduct = {
+  name: string;
+  description: string;
+  images?: { url: string; alt_text?: string }[];
 };
+
+const fallbackTitle = "Fragrance Details";
+const fallbackDescription =
+  "Explore fragrance notes, available sizes, and pricing from Aura Royale.";
+
+function getApiBaseUrl() {
+  return (
+    process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ??
+    "http://localhost:8000"
+  );
+}
+
+async function fetchProductForMetadata(
+  slug: string,
+): Promise<MetadataProduct | null> {
+  try {
+    const response = await fetch(
+      `${getApiBaseUrl()}/api/v1/product/${encodeURIComponent(slug)}`,
+      {
+        next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(3500),
+      },
+    );
+    if (!response.ok) {
+      return null;
+    }
+    return (await response.json()) as MetadataProduct;
+  } catch {
+    return null;
+  }
+}
+
+function truncateDescription(description: string): string {
+  const normalized = description.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 160) {
+    return normalized;
+  }
+  return `${normalized.slice(0, 157).trimEnd()}...`;
+}
+
+export async function generateMetadata({
+  params,
+}: ProductDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const canonical = `/products/${slug}`;
+  const product = await fetchProductForMetadata(slug);
+
+  if (!product) {
+    return {
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: { canonical },
+    };
+  }
+
+  const title = product.name;
+  const description = truncateDescription(product.description);
+  const image = product.images?.[0]?.url ?? `/images/products/${slug}.jpg`;
+  const imageAlt = product.images?.[0]?.alt_text ?? product.name;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: `${siteUrl}${canonical}`,
+      siteName,
+      title: `${title} | ${siteName}`,
+      description,
+      images: [{ url: image, alt: imageAlt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${siteName}`,
+      description,
+      images: [image],
+    },
+  };
+}
 
 async function ProductDetailContent({ params }: ProductDetailPageProps) {
   const { slug } = await params;

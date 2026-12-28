@@ -4,11 +4,29 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CatalogBrowser } from "@/features/catalog/components/catalog-browser";
 import { ProductGridSkeleton } from "@/features/catalog/components/product-grid";
+import { siteName, siteUrl, socialImage } from "@/lib/site";
+
+const productsTitle = "Shop Fragrances";
+const productsDescription =
+  "Explore Aura Royale car perfumes, attar oils, and body sprays crafted to linger.";
 
 export const metadata: Metadata = {
-  title: "Shop Fragrances | Aura Royale",
-  description:
-    "Explore Aura Royale car perfumes, attar oils, and body sprays.",
+  title: productsTitle,
+  description: productsDescription,
+  alternates: { canonical: "/products" },
+  openGraph: {
+    title: `${productsTitle} | ${siteName}`,
+    description: productsDescription,
+    url: `${siteUrl}/products`,
+    siteName,
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${productsTitle} | ${siteName}`,
+    description: productsDescription,
+    images: [socialImage.url],
+  },
 };
 
 export default function ProductsPage() {

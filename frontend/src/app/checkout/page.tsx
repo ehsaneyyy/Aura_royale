@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { CheckoutView } from "@/features/cart/components/checkout-view";
 
 export const metadata: Metadata = {
-  title: "Checkout | Aura Royale",
+  title: "Checkout",
+  robots: { index: false, follow: false },
 };
 
 export default function CheckoutPage() {

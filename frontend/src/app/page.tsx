@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArrowRight, CarFront, Droplets, Wind } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,6 +6,26 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FeaturedProducts } from "@/features/catalog/components/featured-products";
+import {
+  homeTitle,
+  siteDescription,
+  siteName,
+  siteUrl,
+  socialImage,
+} from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: homeTitle },
+  description: siteDescription,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: homeTitle,
+    description: siteDescription,
+    url: siteUrl,
+    siteName,
+    images: [socialImage],
+  },
+};
 
 const categories = [
   {
