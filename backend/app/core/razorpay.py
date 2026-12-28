@@ -15,7 +15,9 @@ class RazorpayNotConfiguredError(Exception):
 
 
 class RazorpayRequestError(Exception):
-    pass
+    def __init__(self, reason: str = "gateway_error") -> None:
+        super().__init__(reason)
+        self.reason = reason
 
 
 def is_razorpay_configured() -> bool:
@@ -40,26 +42,39 @@ async def create_razorpay_order(amount_paise: int, receipt: str) -> str:
             exc.__class__.__name__,
             str(exc)[:300],
         )
-        raise RazorpayRequestError from exc
+        raise RazorpayRequestError("network_error") from exc
 
     if response.status_code >= 400:
+        key_id = settings.razorpay_key_id
+        key_mode = (
+            "test"
+            if key_id.startswith("rzp_test_")
+            else "live"
+            if key_id.startswith("rzp_live_")
+            else "unknown"
+        )
         logger.warning(
-            "razorpay_order_rejected status=%s body=%s",
+            "razorpay_order_rejected status=%s key_mode=%s body=%s",
             response.status_code,
+            key_mode,
             response.text[:500],
         )
-        raise RazorpayRequestError
+        if response.status_code in (401, 403):
+            raise RazorpayRequestError("authentication_failed")
+        if response.status_code >= 500:
+            raise RazorpayRequestError("upstream_error")
+        raise RazorpayRequestError("invalid_request")
 
     try:
         data = response.json()
     except ValueError as exc:
         logger.warning("razorpay_order_invalid_json status=%s", response.status_code)
-        raise RazorpayRequestError from exc
+        raise RazorpayRequestError("invalid_response") from exc
 
     order_id = data.get("id")
     if not isinstance(order_id, str):
         logger.warning("razorpay_order_missing_id status=%s", response.status_code)
-        raise RazorpayRequestError
+        raise RazorpayRequestError("invalid_response")
     return order_id
 
 

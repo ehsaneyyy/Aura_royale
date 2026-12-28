@@ -50,10 +50,21 @@ async def create_order(
             status_code=status.HTTP_409_CONFLICT,
             detail="Insufficient stock for one or more items",
         ) from None
-    except PaymentGatewayError:
+    except PaymentGatewayError as exc:
+        gateway_messages = {
+            "authentication_failed": (
+                "Payment gateway authentication failed. Check Razorpay API keys."
+            ),
+            "invalid_request": "Payment gateway rejected the order request.",
+            "network_error": "Payment gateway is unreachable. Please try again.",
+            "invalid_response": "Payment gateway returned an invalid response.",
+            "upstream_error": (
+                "Payment gateway is temporarily unavailable. Please try again."
+            ),
+        }
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Payment gateway error",
+            detail=gateway_messages.get(str(exc), "Payment gateway error"),
         ) from None
 
 

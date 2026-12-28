@@ -109,9 +109,9 @@ class OrderService:
                 amount_paise=order.total_paise,
                 receipt=str(order.id),
             )
-        except RazorpayRequestError:
+        except RazorpayRequestError as exc:
             await self.session.rollback()
-            raise PaymentGatewayError from None
+            raise PaymentGatewayError(exc.reason) from None
 
         order.razorpay_order_id = razorpay_order_id
         await self.session.commit()
