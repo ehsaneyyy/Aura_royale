@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +19,18 @@ class Settings(BaseSettings):
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""
+
+    @field_validator(
+        "razorpay_key_id",
+        "razorpay_key_secret",
+        "razorpay_webhook_secret",
+        mode="before",
+    )
+    @classmethod
+    def normalize_razorpay_setting(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        return value.strip().strip('"').strip("'").strip()
 
     @property
     def cors_origin_list(self) -> list[str]:
