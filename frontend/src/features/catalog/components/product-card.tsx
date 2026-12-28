@@ -8,8 +8,10 @@ import {
   FRAGRANCE_FAMILY_LABELS,
   formatPricePaise,
   PRODUCT_TYPE_LABELS,
+  productImagePath,
 } from "@/features/catalog/lib/catalog-format";
 import type { ProductListItem } from "@/features/catalog/types/catalog";
+import { AddToBagButton } from "@/features/cart/components/add-to-bag-button";
 
 type ProductCardProps = {
   product: ProductListItem;
@@ -23,20 +25,14 @@ export function ProductCard({ product }: ProductCardProps) {
         className="flex h-full flex-col rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-muted">
-          {product.image_url ? (
-            <Image
-              src={product.image_url}
-              alt={product.name}
-              fill
-              unoptimized
-              sizes="(min-width: 1280px) 360px, (min-width: 640px) 50vw, 100vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-              No image available
-            </div>
-          )}
+          <Image
+            src={product.image_url ?? productImagePath(product.slug)}
+            alt={product.name}
+            fill
+            unoptimized
+            sizes="(min-width: 1280px) 360px, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
           <div className="absolute left-3 top-3 flex flex-wrap gap-2">
             <Badge variant="secondary">
               {PRODUCT_TYPE_LABELS[product.product_type]}
@@ -73,6 +69,9 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         </div>
       </Link>
+      <div className="border-t p-4">
+        <AddToBagButton productSlug={product.slug} />
+      </div>
     </Card>
   );
 }

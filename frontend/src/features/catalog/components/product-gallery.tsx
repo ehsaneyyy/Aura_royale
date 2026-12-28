@@ -3,16 +3,20 @@
 import Image from "next/image";
 import { useState } from "react";
 
+import { productImagePath } from "@/features/catalog/lib/catalog-format";
 import type { ProductImage } from "@/features/catalog/types/catalog";
 import { cn } from "@/lib/utils";
 
 type ProductGalleryProps = {
   images: ProductImage[];
   productName: string;
+  slug?: string;
 };
 
-export function ProductGallery({ images, productName }: ProductGalleryProps) {
+export function ProductGallery({ images, productName, slug }: ProductGalleryProps) {
   const sortedImages = [...images].sort((a, b) => a.position - b.position);
+  const imageSrc = (image: ProductImage) =>
+    image.url || (slug ? productImagePath(slug) : image.url);
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(
     sortedImages[0]?.url ?? null,
   );
@@ -32,7 +36,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
     <div className="space-y-4">
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-border/70 bg-muted shadow-sm">
         <Image
-          src={selectedImage.url}
+          src={imageSrc(selectedImage)}
           alt={selectedImage.alt_text || productName}
           fill
           unoptimized
@@ -58,7 +62,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
               )}
             >
               <Image
-                src={image.url}
+                src={imageSrc(image)}
                 alt=""
                 fill
                 unoptimized

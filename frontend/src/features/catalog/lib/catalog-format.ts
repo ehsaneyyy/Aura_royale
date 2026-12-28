@@ -52,3 +52,7 @@ export const PRODUCT_SORT_LABELS: Record<ProductSort, string> = {
   price_desc: "Price: High to Low",
   name_asc: "Name: A to Z",
 };
+
+export function productImagePath(slug: string): string {
+  return `/images/products/${slug}.jpg`;
+}

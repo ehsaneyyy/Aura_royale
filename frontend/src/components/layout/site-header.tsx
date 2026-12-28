@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+import { AccountNav } from "@/features/auth/components/account-nav";
+import { CartLink } from "@/features/cart/components/cart-link";
+
 const navigationItems = [
   { href: "/products", label: "All fragrances" },
   { href: "/products?type=car-perfume", label: "Car Perfumes" },
@@ -35,6 +38,8 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <CartLink />
+          <AccountNav />
         </nav>
       </div>
     </header>

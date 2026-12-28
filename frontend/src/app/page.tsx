@@ -82,7 +82,7 @@ export default function Home() {
               className="group relative mx-auto block aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border border-border/70 bg-[#171310] shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
             >
               <Image
-                src="https://placehold.co/800x1000/171310/d4af37?text=Velvet+Oud+Car+Perfume"
+                src="/images/hero-final.jpg"
                 alt="Velvet Oud Car Perfume"
                 fill
                 unoptimized

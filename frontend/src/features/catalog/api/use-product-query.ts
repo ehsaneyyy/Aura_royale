@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ProductDetail } from "@/features/catalog/types/catalog";
 import { apiClient } from "@/lib/api/client";
 
-async function fetchProduct(slug: string): Promise<ProductDetail> {
+export async function fetchProduct(slug: string): Promise<ProductDetail> {
   const response = await apiClient.get<ProductDetail>(
     `/api/v1/product/${encodeURIComponent(slug)}`,
   );

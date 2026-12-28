@@ -24,6 +24,7 @@ import {
 } from "@/features/catalog/lib/catalog-format";
 import { getApiErrorMessage, isNotFoundError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
+import { addCartLine } from "@/features/cart/lib/cart-storage";
 
 type ProductDetailViewProps = {
   slug: string;
@@ -89,6 +90,7 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     null,
   );
+  const [addedVariantId, setAddedVariantId] = useState<string | null>(null);
 
   if (isPending) {
     return <ProductDetailSkeleton />;
@@ -156,7 +158,11 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
       </Link>
 
       <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
-        <ProductGallery images={product.images} productName={product.name} />
+        <ProductGallery
+          images={product.images}
+          productName={product.name}
+          slug={product.slug}
+        />
 
         <div className="space-y-7">
           <div className="space-y-4">
@@ -182,27 +188,24 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
             </p>
           </div>
 
-          <div className="space-y-5 rounded-xl border border-border/70 bg-card p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                  Price
-                </p>
-                <p className="mt-1 text-3xl font-semibold text-foreground">
-                  {selectedVariant
-                    ? formatPricePaise(selectedVariant.price_paise)
-                    : "—"}
-                </p>
-              </div>
-              {selectedVariant ? (
-                <Badge
-                  variant={selectedVariantInStock ? "secondary" : "destructive"}
-                >
-                  {selectedVariantInStock ? "In stock" : "Out of stock"}
-                </Badge>
-              ) : null}
+          <div className="space-y-6 rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                From
+              </p>
+              <p className="font-serif text-4xl font-semibold text-foreground">
+                {selectedVariant
+                  ? formatPricePaise(selectedVariant.price_paise)
+                  : "—"}
+              </p>
             </div>
-
+            {selectedVariant ? (
+              <Badge
+                variant={selectedVariantInStock ? "secondary" : "destructive"}
+              >
+                {selectedVariantInStock ? "In stock" : "Out of stock"}
+              </Badge>
+            ) : null}
             <div className="space-y-2">
               <p
                 id="size-selector-label"
@@ -260,12 +263,25 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
             ) : null}
 
             <div className="space-y-2">
-              <Button type="button" size="lg" className="h-11 w-full" disabled>
+              <Button
+                type="button"
+                size="lg"
+                className="h-11 w-full"
+                disabled={!selectedVariant || !selectedVariantInStock}
+                onClick={() => {
+                  if (selectedVariant && selectedVariantInStock) {
+                    addCartLine(selectedVariant.id, product.slug);
+                    setAddedVariantId(selectedVariant.id);
+                  }
+                }}
+              >
                 <ShoppingBag />
-                Add to bag
+                {addedVariantId === selectedVariant?.id
+                  ? "Added to bag"
+                  : "Add to bag"}
               </Button>
               <p className="text-center text-xs text-muted-foreground">
-                Checkout will be enabled soon.
+                Added items can be reviewed in your bag.
               </p>
             </div>
           </div>
