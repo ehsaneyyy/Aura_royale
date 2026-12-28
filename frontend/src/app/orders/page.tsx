@@ -8,7 +8,7 @@ import { useOrders } from "@/features/auth/api/use-orders";
 import { formatPricePaise } from "@/features/catalog/lib/catalog-format";
 
 export default function OrdersPage() {
-  const { data: orders, isPending, isError, error } = useOrders();
+  const { data: orders, isPending, isError } = useOrders();
 
   if (isPending) {
     return (

@@ -46,8 +46,6 @@ type RegisterPayload = {
 };
 
 export function useRegister() {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (payload: RegisterPayload) => {
       const response = await apiClient.post<User>(

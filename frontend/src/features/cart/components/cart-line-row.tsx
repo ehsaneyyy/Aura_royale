@@ -3,8 +3,7 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { formatPricePaise, formatSizeMl } from "@/features/catalog/lib/catalog-format";
-import { setCartLineQuantity, removeCartLine } from "@/features/cart/lib/cart-storage";
+import { formatPricePaise } from "@/features/catalog/lib/catalog-format";
 import type { CartLine } from "@/features/cart/types";
 
 type CartLineRowProps = {

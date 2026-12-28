@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,6 @@ import {
 import type {
   OrderCreateResponse,
 } from "@/features/auth/types/order";
-import type { CartLine } from "@/features/cart/types";
 
 type CheckoutFormState = {
   customer_name: string;
@@ -61,12 +61,13 @@ export function CheckoutView() {
   const details = useCartLineDetails(lines);
   const { data: user } = useCurrentUser();
 
-  const [form, setForm] = useState<CheckoutFormState>({
-    customer_name: "",
-    customer_email: "",
-    customer_phone: "",
-    shipping_address: "",
-  });
+  const [formEdits, setFormEdits] = useState<Partial<CheckoutFormState>>({});
+  const form: CheckoutFormState = {
+    customer_name: formEdits.customer_name ?? user?.full_name ?? "",
+    customer_email: formEdits.customer_email ?? user?.email ?? "",
+    customer_phone: formEdits.customer_phone ?? "",
+    shipping_address: formEdits.shipping_address ?? "",
+  };
   const [order, setOrder] = useState<OrderCreateResponse | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,40 +75,30 @@ export function CheckoutView() {
     "idle" | "processing" | "done" | "failed"
   >("idle");
 
-  useEffect(() => {
-    if (!user) {
-      return;
-    }
-    setForm((current) => ({
-      ...current,
-      customer_name: current.customer_name || user.full_name,
-      customer_email: current.customer_email || user.email,
-    }));
-  }, [user]);
-
-  let totalPaise = 0;
-  const orderedItems = details.map(({ line, product }) => {
+  const resolvedItems = details.flatMap(({ line, product }) => {
     const variant = product?.variants.find(
       (item) => item.id === line.variant_id,
     );
-    if (!variant) {
-      return null;
-    }
-    totalPaise += variant.price_paise * line.quantity;
-    return (
-      <div
-        key={line.variant_id}
-        className="flex flex-wrap items-center justify-between gap-2 text-sm"
-      >
-        <span className="text-foreground">
-          {product?.name ?? line.product_slug} · Qty {line.quantity}
-        </span>
-        <span className="text-muted-foreground">
-          {formatPricePaise(variant.price_paise * line.quantity)}
-        </span>
-      </div>
-    );
+    return variant ? [{ line, product, variant }] : [];
   });
+  const totalPaise = resolvedItems.reduce(
+    (sum, { line, variant }) =>
+      sum + variant.price_paise * line.quantity,
+    0,
+  );
+  const orderedItems = resolvedItems.map(({ line, product, variant }) => (
+    <div
+      key={line.variant_id}
+      className="flex flex-wrap items-center justify-between gap-2 text-sm"
+    >
+      <span className="text-foreground">
+        {product?.name ?? line.product_slug} · Qty {line.quantity}
+      </span>
+      <span className="text-muted-foreground">
+        {formatPricePaise(variant.price_paise * line.quantity)}
+      </span>
+    </div>
+  ));
 
   if (lines.length === 0) {
     return (
@@ -118,12 +109,12 @@ export function CheckoutView() {
         <p className="text-sm text-muted-foreground">
           Your bag is empty.
         </p>
-        <a
+        <Link
           href="/products"
           className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           Browse fragrances
-        </a>
+        </Link>
       </div>
     );
   }
@@ -230,12 +221,12 @@ export function CheckoutView() {
                 <p className="text-sm text-foreground">
                   Payment successful. Your order is confirmed.
                 </p>
-                <a
+                <Link
                   href="/"
                   className="inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
                 >
                   Back to home
-                </a>
+                </Link>
               </div>
             ) : (
               <Button
@@ -280,7 +271,7 @@ export function CheckoutView() {
                   required
                   value={form.customer_name}
                   onChange={(event) =>
-                    setForm((current) => ({
+                    setFormEdits((current) => ({
                       ...current,
                       customer_name: event.target.value,
                     }))
@@ -295,7 +286,7 @@ export function CheckoutView() {
                   required
                   value={form.customer_email}
                   onChange={(event) =>
-                    setForm((current) => ({
+                    setFormEdits((current) => ({
                       ...current,
                       customer_email: event.target.value,
                     }))
@@ -310,7 +301,7 @@ export function CheckoutView() {
                   required
                   value={form.customer_phone}
                   onChange={(event) =>
-                    setForm((current) => ({
+                    setFormEdits((current) => ({
                       ...current,
                       customer_phone: event.target.value,
                     }))
@@ -324,7 +315,7 @@ export function CheckoutView() {
                   required
                   value={form.shipping_address}
                   onChange={(event) =>
-                    setForm((current) => ({
+                    setFormEdits((current) => ({
                       ...current,
                       shipping_address: event.target.value,
                     }))

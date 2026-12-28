@@ -39,12 +39,21 @@ export function CartView() {
     );
   }
 
-  let totalCount = 0;
-  let totalPaise = 0;
-  const rows = details.map(({ line, product }) => {
-    const variant = product?.variants.find(
-      (item) => item.id === line.variant_id,
-    );
+  const resolvedRows = details.map(({ line, product }) => ({
+    line,
+    product,
+    variant: product?.variants.find((item) => item.id === line.variant_id),
+  }));
+  const totalCount = resolvedRows.reduce(
+    (sum, { line, variant }) => (variant ? sum + line.quantity : sum),
+    0,
+  );
+  const totalPaise = resolvedRows.reduce(
+    (sum, { line, variant }) =>
+      variant ? sum + variant.price_paise * line.quantity : sum,
+    0,
+  );
+  const rows = resolvedRows.map(({ line, product, variant }) => {
     if (!variant) {
       return (
         <p
@@ -55,8 +64,6 @@ export function CartView() {
         </p>
       );
     }
-    totalCount += line.quantity;
-    totalPaise += variant.price_paise * line.quantity;
     return (
       <CartLineRow
         key={line.variant_id}
