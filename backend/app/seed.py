@@ -1,5 +1,6 @@
 import asyncio
 
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
 from app.core.database import async_session_factory, engine
@@ -162,13 +163,56 @@ SEED_PRODUCTS = [
 ]
 
 
+async def backfill_product_images(session: AsyncSession) -> int:
+    updated = 0
+    for entry in SEED_PRODUCTS:
+        product = (
+            await session.execute(select(Product).where(Product.slug == entry["slug"]))
+        ).scalar_one_or_none()
+        if product is None:
+            continue
+        image_data = entry["image"]
+        image = (
+            await session.execute(
+                select(ProductImage)
+                .where(ProductImage.product_id == product.id)
+                .order_by(ProductImage.position)
+            )
+        ).scalars().first()
+        if image is None:
+            session.add(
+                ProductImage(
+                    product_id=product.id,
+                    position=0,
+                    url=image_data["url"],
+                    alt_text=image_data["alt_text"],
+                )
+            )
+            updated += 1
+        elif (
+            image.url != image_data["url"]
+            or image.alt_text != image_data["alt_text"]
+        ):
+            image.url = image_data["url"]
+            image.alt_text = image_data["alt_text"]
+            session.add(image)
+            updated += 1
+    return updated
+
+
 async def seed_catalog() -> None:
     async with async_session_factory() as session:
         existing_product = (
             await session.execute(select(Product).limit(1))
         ).scalar_one_or_none()
         if existing_product is not None:
-            print("Catalog already contains products; skipping seed.")
+            updated = await backfill_product_images(session)
+            if updated:
+                await session.commit()
+                print(f"Catalog already exists; refreshed {updated} product images.")
+            else:
+                print("Catalog already contains products; skipping seed.")
+            await engine.dispose()
             return
         brand = Brand(**SEED_BRAND)
         session.add(brand)
