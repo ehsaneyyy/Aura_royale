@@ -51,7 +51,7 @@ class OrderService:
         self.product_repository = ProductRepository(session)
 
     async def create_order(
-        self, payload: OrderCreate, user_id: uuid.UUID | None
+        self, payload: OrderCreate, user_id: uuid.UUID
     ) -> OrderCreateResponse:
         if not is_razorpay_configured():
             raise PaymentNotConfiguredError
@@ -124,14 +124,16 @@ class OrderService:
             currency="INR",
         )
 
-    async def verify_payment(self, payload: PaymentVerifyRequest) -> Order:
+    async def verify_payment(
+        self, payload: PaymentVerifyRequest, user_id: uuid.UUID
+    ) -> Order:
         if not is_razorpay_configured():
             raise PaymentNotConfiguredError
 
         order = await self.order_repository.get_by_razorpay_order_id(
             payload.razorpay_order_id, for_update=True
         )
-        if order is None:
+        if order is None or order.user_id != user_id:
             raise OrderNotFoundError
         if order.status == "paid":
             return order

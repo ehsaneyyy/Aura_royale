@@ -4,7 +4,6 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import (
     CurrentUserDependency,
-    OptionalUserDependency,
     SessionDependency,
 )
 from app.schemas.order import (
@@ -32,11 +31,10 @@ order_router = APIRouter(prefix="/order", tags=["order"])
 async def create_order(
     payload: OrderCreate,
     session: SessionDependency,
-    current_user: OptionalUserDependency,
+    current_user: CurrentUserDependency,
 ) -> OrderCreateResponse:
-    user_id = current_user.id if current_user is not None else None
     try:
-        return await OrderService(session).create_order(payload, user_id)
+        return await OrderService(session).create_order(payload, current_user.id)
     except PaymentNotConfiguredError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -61,10 +59,12 @@ async def create_order(
 
 @order_router.post("/verify", response_model=OrderRead)
 async def verify_payment(
-    payload: PaymentVerifyRequest, session: SessionDependency
+    payload: PaymentVerifyRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
 ) -> OrderRead:
     try:
-        order = await OrderService(session).verify_payment(payload)
+        order = await OrderService(session).verify_payment(payload, current_user.id)
     except PaymentNotConfiguredError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

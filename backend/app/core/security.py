@@ -29,8 +29,12 @@ def create_access_token(subject: str) -> str:
 def decode_access_token(token: str) -> str | None:
     try:
         payload = jwt.decode(
-            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
+            token,
+            settings.jwt_secret_key,
+            algorithms=[settings.jwt_algorithm],
+            options={"require": ["exp", "sub"]},
         )
     except jwt.InvalidTokenError:
         return None
-    return payload.get("sub")
+    subject = payload.get("sub")
+    return subject if isinstance(subject, str) else None
