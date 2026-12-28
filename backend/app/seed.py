@@ -173,12 +173,16 @@ async def backfill_product_images(session: AsyncSession) -> int:
             continue
         image_data = entry["image"]
         image = (
-            await session.execute(
-                select(ProductImage)
-                .where(ProductImage.product_id == product.id)
-                .order_by(ProductImage.position)
+            (
+                await session.execute(
+                    select(ProductImage)
+                    .where(ProductImage.product_id == product.id)
+                    .order_by(ProductImage.position)
+                )
             )
-        ).scalars().first()
+            .scalars()
+            .first()
+        )
         if image is None:
             session.add(
                 ProductImage(
@@ -189,10 +193,7 @@ async def backfill_product_images(session: AsyncSession) -> int:
                 )
             )
             updated += 1
-        elif (
-            image.url != image_data["url"]
-            or image.alt_text != image_data["alt_text"]
-        ):
+        elif image.url != image_data["url"] or image.alt_text != image_data["alt_text"]:
             image.url = image_data["url"]
             image.alt_text = image_data["alt_text"]
             session.add(image)

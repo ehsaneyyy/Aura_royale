@@ -1,9 +1,15 @@
 services:
   - type: web
+    name: aura-royale-api
+    runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.7"
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET_KEY
