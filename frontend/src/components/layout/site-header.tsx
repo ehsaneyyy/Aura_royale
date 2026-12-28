@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { AccountNav } from "@/features/auth/components/account-nav";
 import { CartLink } from "@/features/cart/components/cart-link";
 
@@ -40,6 +41,7 @@ export function SiteHeader() {
           ))}
           <CartLink />
           <AccountNav />
+          <ThemeToggle />
         </nav>
       </div>
     </header>
