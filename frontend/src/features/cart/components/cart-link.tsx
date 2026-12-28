@@ -7,27 +7,21 @@ import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/features/auth/api/use-auth";
 import { useAuthGate } from "@/features/auth/components/auth-gate-provider";
 import { useCartLines } from "@/features/cart/hooks/use-cart";
-import { getAccessToken } from "@/lib/auth/token-storage";
 
 export function CartLink() {
   const router = useRouter();
   const lines = useCartLines();
-  const { data: user, isPending } = useCurrentUser();
+  const { data: user } = useCurrentUser();
   const { requireAuth } = useAuthGate();
   const totalItems = lines.reduce(
     (sum, line) => sum + line.quantity,
     0,
   );
-  const hasActiveSession =
-    Boolean(user) || (isPending && Boolean(getAccessToken()));
 
   return (
     <Link
       href="/cart"
       onClick={(event) => {
-        if (hasActiveSession) {
-          return;
-        }
         event.preventDefault();
         requireAuth(() => router.push("/cart"));
       }}
@@ -35,7 +29,7 @@ export function CartLink() {
     >
       <ShoppingBag className="size-4" />
       <span>Bag</span>
-      {hasActiveSession && totalItems > 0 ? (
+      {user && totalItems > 0 ? (
         <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
           {totalItems}
         </span>

@@ -49,6 +49,7 @@ export default function RegisterPage() {
               id="email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
@@ -59,6 +60,7 @@ export default function RegisterPage() {
               id="fullName"
               type="text"
               required
+              autoComplete="name"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
             />
@@ -70,6 +72,7 @@ export default function RegisterPage() {
               type="password"
               required
               minLength={8}
+              autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />

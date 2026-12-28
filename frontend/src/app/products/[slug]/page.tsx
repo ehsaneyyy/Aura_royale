@@ -31,12 +31,15 @@ function getApiBaseUrl() {
 async function fetchProductForMetadata(
   slug: string,
 ): Promise<MetadataProduct | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+
   try {
     const response = await fetch(
       `${getApiBaseUrl()}/api/v1/product/${encodeURIComponent(slug)}`,
       {
         next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(3500),
+        signal: controller.signal,
       },
     );
     if (!response.ok) {
@@ -45,6 +48,8 @@ async function fetchProductForMetadata(
     return (await response.json()) as MetadataProduct;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

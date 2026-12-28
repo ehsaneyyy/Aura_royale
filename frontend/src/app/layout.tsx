@@ -113,6 +113,9 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  other: {
+    "darkreader-lock": "true",
+  },
 };
 
 export const viewport: Viewport = {

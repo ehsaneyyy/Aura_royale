@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import axios from "axios";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -58,6 +59,17 @@ export function AuthDialog({
       setPassword("");
       onAuthenticated();
     } catch (mutationError) {
+      if (
+        isRegisterMode &&
+        axios.isAxiosError(mutationError) &&
+        mutationError.response?.status === 409
+      ) {
+        onModeChange("login");
+        setError(
+          "This email is already registered. Enter your password to sign in.",
+        );
+        return;
+      }
       setError(
         getApiErrorMessage(
           mutationError,

@@ -35,8 +35,6 @@ export function AuthGateProvider({ children }: AuthGateProviderProps) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<AuthDialogMode>("register");
   const pendingActionRef = useRef<(() => void) | null>(null);
-  const hasActiveSession =
-    Boolean(user) || (isPending && Boolean(getAccessToken()));
 
   const openAuthDialog = useCallback(
     (nextMode: AuthDialogMode = "register", onAuthenticated?: () => void) => {
@@ -49,6 +47,8 @@ export function AuthGateProvider({ children }: AuthGateProviderProps) {
 
   const requireAuth = useCallback(
     (onAuthenticated?: () => void) => {
+      const hasActiveSession =
+        Boolean(user) || (isPending && Boolean(getAccessToken()));
       if (hasActiveSession) {
         onAuthenticated?.();
         return true;
@@ -56,7 +56,7 @@ export function AuthGateProvider({ children }: AuthGateProviderProps) {
       openAuthDialog("register", onAuthenticated);
       return false;
     },
-    [hasActiveSession, openAuthDialog],
+    [isPending, openAuthDialog, user],
   );
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {

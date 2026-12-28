@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 
 import type { User } from "@/features/auth/types/user";
+import { useMounted } from "@/hooks/use-mounted";
 import { apiClient } from "@/lib/api/client";
 import {
   getAccessToken,
@@ -34,11 +35,18 @@ async function fetchCurrentUser(): Promise<User | null> {
 }
 
 export function useCurrentUser() {
-  return useQuery({
+  const mounted = useMounted();
+  const query = useQuery({
     queryKey: AUTH_ME_QUERY_KEY,
     queryFn: fetchCurrentUser,
     retry: false,
   });
+
+  return {
+    ...query,
+    data: mounted ? query.data : undefined,
+    isPending: !mounted || query.isPending,
+  };
 }
 
 type LoginPayload = {

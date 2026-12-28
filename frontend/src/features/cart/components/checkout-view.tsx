@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api/client";
+import { getApiErrorMessage } from "@/lib/api/errors";
 import { getAccessToken } from "@/lib/auth/token-storage";
 import { formatPricePaise } from "@/features/catalog/lib/catalog-format";
 import { useCartLineDetails } from "@/features/cart/hooks/use-cart-line-details";
@@ -159,8 +160,13 @@ export function CheckoutView() {
         },
       );
       setOrder(response.data);
-    } catch {
-      setError("Could not create the order. Please try again.");
+    } catch (submitError) {
+      setError(
+        getApiErrorMessage(
+          submitError,
+          "Could not create the order. Please try again.",
+        ),
+      );
     } finally {
       setIsSubmitting(false);
     }
