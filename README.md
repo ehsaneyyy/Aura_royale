@@ -40,3 +40,17 @@ The storefront runs at `http://localhost:3000`. Keep the backend running on port
 npm run lint
 npm run build
 ```
+
+## Deployment
+
+### Backend on Render
+
+`render.yaml` at the repository root defines the backend service. Set `DATABASE_URL` and `JWT_SECRET_KEY` in the Render dashboard (or via a `.env` file for local preview). The backend deploys to `https://<service>.onrender.com`.
+
+### Frontend on Vercel
+
+Set the Vercel root directory to `frontend`. `frontend/vercel.json` configures the Next.js framework with `npm install` as the install command and `npm run build` as the build command. The storefront deploys to `https://<project>.vercel.app`.
+
+### API integration
+
+Configure the frontend backend URL in `frontend/.env.local.example` (`NEXT_PUBLIC_API_URL`). Ensure CORS origins include the deployed frontend URL.
